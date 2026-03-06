@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aaron's Master Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07070f;
+    --surface: #0e0e18;
+    --card: #11111b;
+    --border: #1c1c2e;
+    --accent: #7c3aed;
+    --cyan: #06b6d4;
+    --amber: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --pink: #ec4899;
+    --text: #e2e2ee;
+    --muted: #4e4e66;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Space Mono',monospace; overflow-x:hidden; }
+  body::before {
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(ellipse 55% 45% at 5% 5%, rgba(124,58,237,0.07) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 55% at 95% 95%, rgba(6,182,212,0.05) 0%, transparent 65%);
+  }
+  .wrap { max-width:940px; margin:0 auto; padding:64px 24px 100px; position:relative; z-index:1; }
+  .tabs { display:flex; gap:8px; margin-bottom:52px; flex-wrap:wrap; }
+  .tab { font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:8px 16px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; font-family:'Space Mono',monospace; transition:all 0.2s; }
+  .tab:hover { border-color:var(--accent); color:var(--text); }
+  .tab.active { background:var(--accent); border-color:var(--accent); color:white; }
+  .page { display:none; animation:fadeUp 0.4s ease both; }
+  .page.active { display:block; }
+  .chip { display:inline-block; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--cyan); border:1px solid rgba(6,182,212,0.2); padding:4px 12px; border-radius:2px; margin-bottom:20px; }
+  h1 { font-family:'Syne',sans-serif; font-size:clamp(36px,6vw,62px); font-weight:800; line-height:1.0; letter-spacing:-1px; margin-bottom:14px; }
+  h1 .g { background:linear-gradient(135deg,var(--accent),var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .sub { color:var(--muted); font-size:12px; line-height:1.9; max-width:520px; margin-bottom:40px; }
+  .prog { margin-bottom:48px; }
+  .prog-top { display:flex; justify-content:space-between; font-size:10px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
+  .prog-track { height:3px; background:var(--border); border-radius:2px; overflow:hidden; }
+  .prog-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--cyan)); border-radius:2px; transition:width 0.8s ease; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:56px; }
+  .stat { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:18px 14px; text-align:center; }
+  .stat-n { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; display:block; margin-bottom:4px; }
+  .stat-l { font-size:9px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+
+  /* PROJECTS STRIP */
+  .projects-strip { margin-bottom:52px; }
+  .projects-label { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+  .projects-row { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .proj-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 12px; text-align:center; transition:border-color 0.2s; }
+  .proj-card:hover { border-color:var(--accent); }
+  .proj-num { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; display:block; margin-bottom:6px; }
+  .proj-name { font-size:9px; color:var(--muted); line-height:1.5; }
+  .proj-phase { font-size:8px; letter-spacing:1px; text-transform:uppercase; margin-top:6px; padding:2px 6px; border-radius:3px; display:inline-block; }
+
+  .phase-div { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin:44px 0 14px; display:flex; align-items:center; gap:12px; }
+  .phase-div::after { content:''; flex:1; height:1px; background:var(--border); }
+  .cards { display:flex; flex-direction:column; gap:11px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; transition:border-color 0.2s, transform 0.15s; }
+  .card:hover { border-color:rgba(124,58,237,0.5); transform:translateX(3px); }
+  .card.done { border-color:var(--green) !important; opacity:0.6; }
+  .card.urgent { border-left:3px solid var(--red); }
+  .card.trip-card { border-left:3px solid var(--amber); }
+  .card-head { display:flex; align-items:center; gap:14px; padding:18px 22px; }
+  .c-date { font-size:10px; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; min-width:80px; }
+  .c-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; flex:1; }
+  .badges { display:flex; gap:6px; flex-wrap:wrap; }
+  .badge { font-size:9px; letter-spacing:1.5px; text-transform:uppercase; padding:3px 9px; border-radius:4px; font-weight:700; white-space:nowrap; }
+  .b-red { background:rgba(239,68,68,0.1); color:var(--red); border:1px solid rgba(239,68,68,0.2); }
+  .b-py { background:rgba(245,158,11,0.1); color:var(--amber); border:1px solid rgba(245,158,11,0.2); }
+  .b-ai { background:rgba(6,182,212,0.1); color:var(--cyan); border:1px solid rgba(6,182,212,0.2); }
+  .b-build { background:rgba(16,185,129,0.1); color:var(--green); border:1px solid rgba(16,185,129,0.2); }
+  .b-trip { background:rgba(245,158,11,0.1); color:var(--amber); border:1px solid rgba(245,158,11,0.2); }
+  .b-int { background:rgba(236,72,153,0.1); color:var(--pink); border:1px solid rgba(236,72,153,0.2); }
+  .b-proj { background:rgba(124,58,237,0.15); color:#c4b5fd; border:1px solid rgba(124,58,237,0.3); }
+  .chev { color:var(--muted); font-size:11px; transition:transform 0.3s; flex-shrink:0; }
+  .card.open .chev { transform:rotate(90deg); }
+  .card-body { display:none; padding:0 22px 24px; border-top:1px solid var(--border); }
+  .card.open .card-body { display:block; }
+  .emoji { font-size:26px; margin:18px 0 8px; display:block; }
+  .goal-line { font-size:11px; color:var(--cyan); letter-spacing:1px; text-transform:uppercase; margin-bottom:18px; }
+
+  /* PROJECT SPOTLIGHT */
+  .project-spotlight { background:linear-gradient(135deg,rgba(124,58,237,0.1),rgba(6,182,212,0.05)); border:1px solid rgba(124,58,237,0.25); border-radius:10px; padding:16px 18px; margin:16px 0; }
+  .spotlight-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:#c4b5fd; margin-bottom:8px; }
+  .spotlight-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; margin-bottom:6px; }
+  .spotlight-desc { font-size:11px; color:#b0b0c8; line-height:1.7; }
+
+  .daily { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:16px 0 20px; }
+  .block { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px; }
+  .block-time { font-size:9px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:6px; }
+  .block-text { font-size:11px; color:#b8b8cc; line-height:1.6; }
+  .tracks { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0; }
+  .track-box { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px; }
+  .track-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; font-weight:700; }
+  .track-box ul { list-style:none; display:flex; flex-direction:column; gap:7px; }
+  .track-box li { font-size:11px; color:#b0b0c8; line-height:1.5; padding-left:10px; border-left:2px solid var(--border); }
+  .tasks { list-style:none; display:flex; flex-direction:column; gap:9px; margin:14px 0; }
+  .task { display:flex; align-items:flex-start; gap:11px; font-size:12px; line-height:1.6; color:#b8b8cc; }
+  .chkbox { width:17px; height:17px; border:1.5px solid var(--border); border-radius:4px; flex-shrink:0; margin-top:2px; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; font-size:9px; }
+  .chkbox.checked { background:var(--green); border-color:var(--green); color:white; }
+  .mini { margin:16px 0; }
+  .mini-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--amber); margin-bottom:10px; }
+  .mini-items { display:flex; flex-direction:column; gap:7px; }
+  .mini-item { font-size:11px; color:#b0b0c8; padding:8px 12px; background:var(--surface); border:1px solid var(--border); border-radius:6px; border-left:2px solid rgba(245,158,11,0.4); line-height:1.5; }
+  .win { background:linear-gradient(135deg,rgba(124,58,237,0.08),rgba(6,182,212,0.04)); border:1px solid rgba(124,58,237,0.2); border-radius:8px; padding:14px 16px; margin-top:14px; font-size:12px; line-height:1.7; color:#c0c0d8; }
+  .win strong { color:var(--accent); font-size:9px; letter-spacing:2px; text-transform:uppercase; display:block; margin-bottom:6px; }
+  .res { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px 16px; margin-top:12px; }
+  .res-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .res a { display:block; font-size:11px; color:var(--cyan); text-decoration:none; padding:3px 0; line-height:1.5; }
+  .res a::before { content:'-> '; color:var(--accent); }
+  .res a:hover { color:white; }
+  .mark-btn { margin-top:14px; background:transparent; border:1px solid var(--border); color:var(--muted); font-family:'Space Mono',monospace; font-size:10px; letter-spacing:1px; padding:8px 16px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition:all 0.2s; }
+  .mark-btn:hover { border-color:var(--green); color:var(--green); }
+  .mark-btn.marked { border-color:var(--green); color:var(--green); }
+
+  .sec-head { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; margin-bottom:6px; }
+  .sec-sub { font-size:12px; color:var(--muted); line-height:1.8; margin-bottom:28px; }
+  .dsa-path { display:flex; flex-direction:column; gap:12px; margin-bottom:32px; }
+  .dsa-phase { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .dsa-phase h3 { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; margin-bottom:12px; }
+  .dsa-phase ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .dsa-phase li { font-size:11px; color:#b0b0c8; padding-left:12px; border-left:2px solid var(--border); line-height:1.6; }
+  .dsa-daily { background:var(--card); border:1px solid rgba(6,182,212,0.2); border-radius:10px; padding:20px; margin-bottom:12px; }
+  .dsa-daily h3 { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--cyan); margin-bottom:12px; }
+  .dsa-daily p { font-size:12px; color:#b0b0c8; line-height:1.9; }
+  .dsa-sites { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:20px; }
+  .dsa-site { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px; text-align:center; }
+  .dsa-site a { color:var(--cyan); text-decoration:none; font-size:11px; }
+  .dsa-site p { font-size:10px; color:var(--muted); margin-top:6px; line-height:1.5; }
+  .math-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:24px; }
+  .math-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .math-card h3 { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; margin-bottom:12px; }
+  .math-card ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .math-card li { font-size:11px; color:#b0b0c8; padding-left:12px; border-left:2px solid var(--border); line-height:1.5; }
+  .math-schedule { background:var(--card); border:1px solid rgba(124,58,237,0.2); border-radius:10px; padding:20px; margin-top:12px; }
+  .math-schedule h3 { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--accent); margin-bottom:12px; }
+  .math-row { display:flex; gap:12px; margin-bottom:8px; align-items:flex-start; }
+  .math-day { font-size:10px; letter-spacing:1px; color:var(--amber); text-transform:uppercase; min-width:60px; margin-top:2px; }
+  .math-topic { font-size:11px; color:#b0b0c8; line-height:1.5; }
+  .int-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:24px; }
+  .int-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .int-card h3 { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; margin-bottom:12px; }
+  .int-card ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .int-card li { font-size:11px; color:#b0b0c8; padding-left:12px; border-left:2px solid var(--border); line-height:1.5; }
+  .resume-block { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:22px; margin-top:14px; }
+  .resume-block h3 { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; margin-bottom:14px; }
+  .resume-block p, .resume-block li { font-size:12px; color:#b0b0c8; line-height:1.8; }
+  .resume-block ul { list-style:none; display:flex; flex-direction:column; gap:8px; padding:0; }
+  .resume-block li { padding-left:14px; border-left:2px solid var(--border); }
+  .del { color:var(--red); text-decoration:line-through; opacity:0.55; }
+  .add { color:var(--green); }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  @media(max-width:620px) {
+    .stats { grid-template-columns:1fr 1fr; }
+    .projects-row { grid-template-columns:1fr 1fr; }
+    .daily, .tracks, .int-grid, .math-grid, .dsa-sites { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('roadmap',this)">Roadmap</button>
+    <button class="tab" onclick="showPage('projects',this)">5 Projects</button>
+    <button class="tab" onclick="showPage('dsa',this)">DSA</button>
+    <button class="tab" onclick="showPage('maths',this)">Maths</button>
+    <button class="tab" onclick="showPage('interview',this)">Interview</button>
+    <button class="tab" onclick="showPage('resume',this)">Resume</button>
+  </div>
+
+  <!-- ROADMAP -->
+  <div class="page active" id="page-roadmap">
+    <div class="chip">// Aaron's Master Plan 2025</div>
+    <h1>One Plan.<br><span class="g">Fix Everything.</span></h1>
+    <p class="sub">ML course, Python, JS, React, 5 projects, DSA, maths — one integrated daily flow. No more ten things crushing you at once.</p>
+
+    <div class="prog">
+      <div class="prog-top"><span>Overall Progress</span><span id="prog-text">0 / 6 phases done</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="stat-n" style="color:var(--red)">2</span><span class="stat-l">Days to Midterm</span></div>
+      <div class="stat"><span class="stat-n" style="color:var(--accent)">5</span><span class="stat-l">Projects to Ship</span></div>
+      <div class="stat"><span class="stat-n" style="color:var(--cyan)">10</span><span class="stat-l">Bangalore Days</span></div>
+      <div class="stat"><span class="stat-n" style="color:var(--green)">5+</span><span class="stat-l">Hrs Daily</span></div>
+    </div>
+
+    <!-- PROJECTS STRIP -->
+    <div class="projects-strip">
+      <div class="projects-label">5 projects you will ship</div>
+      <div class="projects-row">
+        <div class="proj-card">
+          <span class="proj-num" style="color:var(--cyan)">01</span>
+          <div class="proj-name">Voice Agent</div>
+          <span class="proj-phase" style="background:rgba(6,182,212,0.1);color:var(--cyan)">Phase 1</span>
+        </div>
+        <div class="proj-card">
+          <span class="proj-num" style="color:var(--amber)">02</span>
+          <div class="proj-name">ML Model API</div>
+          <span class="proj-phase" style="background:rgba(245,158,11,0.1);color:var(--amber)">Phase 2</span>
+        </div>
+        <div class="proj-card">
+          <span class="proj-num" style="color:var(--green)">03</span>
+          <div class="proj-name">Notes API + JS</div>
+          <span class="proj-phase" style="background:rgba(16,185,129,0.1);color:var(--green)">Phase 2</span>
+        </div>
+        <div class="proj-card">
+          <span class="proj-num" style="color:var(--pink)">04</span>
+          <div class="proj-name">Research Agent</div>
+          <span class="proj-phase" style="background:rgba(236,72,153,0.1);color:var(--pink)">Phase 3</span>
+        </div>
+        <div class="proj-card">
+          <span class="proj-num" style="color:var(--accent)">05</span>
+          <div class="proj-name">AI Study Buddy</div>
+          <span class="proj-phase" style="background:rgba(124,58,237,0.1);color:#c4b5fd">Phase 4</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards">
+
+      <div class="phase-div">Phase 0 — Now to 8th March</div>
+
+      <div class="card urgent" onclick="toggleCard(this)">
+        <div class="card-head">
+          <span class="c-date">Now - 8 Mar</span>
+          <span class="c-title">Midterm Survival Mode</span>
+          <div class="badges"><span class="badge b-red">Urgent</span></div>
+          <span class="chev">&#9654;</span>
+        </div>
+        <div class="card-body">
+          <span class="emoji">🚨</span>
+          <div class="goal-line">Goal: Walk in prepared. Don't blank out on anything.</div>
+          <div class="daily">
+            <div class="block"><div class="block-time">Morning 2h</div><div class="block-text">Neurons, layers, forward propagation, activation functions</div></div>
+            <div class="block"><div class="block-time">Afternoon 1h</div><div class="block-text">Backpropagation — chain rule, gradients flowing backwards</div></div>
+            <div class="block"><div class="block-time">Evening 2h</div><div class="block-text">CNNs, loss functions, momentum optimization</div></div>
+          </div>
+          <ul class="tasks">
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Neuron math — inputs x weights + bias then activation then output</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Forward propagation — trace a value through a network layer by layer</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Backprop — chain rule, how error flows backwards to update weights</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Activation functions — ReLU, Sigmoid, Tanh. What each does and when.</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Loss functions — MSE for regression, Cross Entropy for classification</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>CNNs — what convolution does, what filters detect, why pooling exists</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Momentum — why plain gradient descent gets stuck, how momentum helps</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Curse of dimensionality — what it means in plain English</span></li>
+          </ul>
+          <div class="res">
+            <div class="res-label">Best resources for speed</div>
+            <a href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank">3Blue1Brown — Neural Networks playlist, all 4 videos, watch first</a>
+            <a href="https://www.youtube.com/watch?v=IHZwWFHWa-w" target="_blank">3Blue1Brown — Backpropagation visually explained</a>
+            <a href="https://cs231n.github.io/convolutional-networks/" target="_blank">CS231n — CNNs explained, best written resource anywhere</a>
+          </div>
+          <div class="win"><strong>Win</strong>You walk in knowing what a neural network is doing mathematically. Backprop does not blank you out.</div>
+          <button class="mark-btn" onclick="markDone(event,this)">Mark Done</button>
+        </div>
+      </div>
+
+      <div class="phase-div">Phase 1 — 9th to 12th March</div>
+
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-head">
+          <span class="c-date">9-12 Mar</span>
+          <span class="c-title">Python + Deploy Voice Agent</span>
+          <div class="badges"><span class="badge b-py">Python</span><span class="badge b-proj">Project 01</span></div>
+          <span class="chev">&#9654;</span>
+        </div>
+        <div class="card-body">
+          <span class="emoji">🐍</span>
+          <div class="goal-line">Goal: Write real Python. Understand and deploy the voice agent.</div>
+          <div class="project-spotlight">
+            <div class="spotlight-label">Project 01 — Ship by 12th March</div>
+            <div class="spotlight-title">AI Voice Agent</div>
+            <div class="spotlight-desc">Read every line of the existing code. Understand the full pipeline — mic input to AssemblyAI to Gemini to Murf to audio output. Fix what is broken, run locally, deploy on Railway. Write a README explaining every part. You own this project by the end.</div>
+          </div>
+          <div class="daily">
+            <div class="block"><div class="block-time">Morning 2h</div><div class="block-text">Python fundamentals — map everything to C++ you already know</div></div>
+            <div class="block"><div class="block-time">Afternoon 1h</div><div class="block-text">Maths — vectors, matrices, dot products. Linear algebra basics.</div></div>
+            <div class="block"><div class="block-time">Evening 2h</div><div class="block-text">Voice agent — read, understand, fix, deploy. DSA: 2 binary search problems.</div></div>
+          </div>
+          <div class="mini">
+            <div class="mini-label">Mini builds while learning Python</div>
+            <div class="mini-items">
+              <div class="mini-item">Calculator CLI — functions, input/output, error handling</div>
+              <div class="mini-item">Todo list — lists, loops, file read and write</div>
+              <div class="mini-item">Number guesser — random module, while loops, conditionals</div>
+            </div>
+          </div>
+          <div class="res">
+            <div class="res-label">Resources</div>
+            <a href="https://learnpython.org" target="_blank">learnpython.org — interactive, free, fast</a>
+            <a href="https://www.youtube.com/watch?v=_uQrJ0TkZlc" target="_blank">Python Full Course by Mosh — YouTube</a>
+            <a href="https://railway.app" target="_blank">Railway — free Python deployment</a>
+          </div>
+          <div class="win"><strong>Win</strong>Voice agent is live. You can explain every line. First real resume bullet you actually own.</div>
+          <button class="mark-btn" onclick="markDone(event,this)">Mark Done</button>
+        </div>
+      </div>
+
+      <div class="phase-div">Bangalore — 13th to 22nd March</div>
+
+      <div class="card trip-card" onclick="toggleCard(this)">
+        <div class="card-head">
+          <span class="c-date">13-22 Mar</span>
+          <span class="c-title">Bangalore — Theory and Depth Mode</span>
+          <div class="badges"><span class="badge b-trip">Travel Mode</span></div>
+          <span class="chev">&#9654;</span>
+        </div>
+        <div class="card-body">
+          <span class="emoji">✈️</span>
+          <div class="goal-line">Goal: Come back sharper on ML theory, maths, DSA, and JS. Not one day lost.</div>
+          <div class="daily">
+            <div class="block"><div class="block-time">Morning 2h</div><div class="block-text">ML Sem 2 — KNN, regression, trees, SVM, clustering. Concept first always.</div></div>
+            <div class="block"><div class="block-time">Afternoon 1h</div><div class="block-text">Maths — probability, Bayes, linear algebra. 30 min theory, 30 min problems.</div></div>
+            <div class="block"><div class="block-time">Evening 2h</div><div class="block-text">DSA — binary search mastery + linked lists. JS fundamentals reading.</div></div>
+          </div>
+          <div class="tracks">
+            <div class="track-box">
+              <div class="track-label" style="color:var(--accent)">ML Theory — Sem 2</div>
+              <ul>
+                <li>KNN — distance metrics, choosing K, curse of dimensionality</li>
+                <li>Linear and Logistic Regression — gradient, decision boundary</li>
+                <li>Naive Bayes — Bayes theorem applied to classification directly</li>
+                <li>Decision Trees — splits, impurity, Gini, overfitting</li>
+                <li>Random Forest — bagging, ensemble, why it beats single trees</li>
+                <li>SVM — margin, support vectors, kernel trick intuition</li>
+                <li>K-Means and PCA — clustering and dimensionality reduction</li>
+                <li>Bias-Variance — the core tension in all of ML</li>
+              </ul>
+            </div>
+            <div class="track-box">
+              <div class="track-label" style="color:var(--amber)">JS and DSA</div>
+              <ul>
+                <li>JS — ES6, arrow functions, promises, async/await deeply</li>
+                <li>JS — DOM manipulation, fetch API calls from scratch</li>
+                <li>DSA — Binary search: classic, rotated array, answer-based search</li>
+                <li>DSA — Linked lists: reverse, cycle detection, merge sorted lists</li>
+                <li>2 problems minimum daily. Pattern before code always.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="res">
+            <div class="res-label">Resources — offline friendly</div>
+            <a href="https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF" target="_blank">StatQuest ML playlist — Josh Starmer, clearest explanations</a>
+            <a href="https://neetcode.io" target="_blank">NeetCode — interview DSA, pattern-based not random</a>
+            <a href="https://javascript.info" target="_blank">javascript.info — JS bible, chapters 1 to 9</a>
+          </div>
+          <div class="win"><strong>Win</strong>Back from Bangalore with ML theory solid, binary search mastered, linked lists done, JS fundamentals sharp.</div>
+          <button class="mark-btn" onclick="markDone(event,this)">Mark Done</button>
+        </div>
+      </div>
+
+      <div class="phase-div">Phase 2 — 23rd March to 5th April</div>
+
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-head">
+          <span class="c-date">23 Mar-5 Apr</span>
+          <span class="c-title">FastAPI + JS + Two Projects</span>
+          <div class="badges"><span class="badge b-build">Build</span><span class="badge b-proj">Projects 02 + 03</span></div>
+          <span class="chev">&#9654;</span>
+        </div>
+        <div class="card-body">
+          <span class="emoji">⚙️</span>
+          <div class="goal-line">Goal: Real backends. JS that does things. Two projects shipped. ML assignments done yourself.</div>
+
+          <div class="project-spotlight">
+            <div class="spotlight-label">Project 02 — Side Project</div>
+            <div class="spotlight-title">ML Model API</div>
+            <div class="spotlight-desc">Train a model from your IIT Mandi syllabus — logistic regression or decision tree — on a real dataset. Wrap it in FastAPI. Build a vanilla JS frontend where someone inputs data and gets a live prediction. Kills two birds: course revision plus a real shipped project.</div>
+          </div>
+
+          <div class="project-spotlight" style="margin-top:10px;">
+            <div class="spotlight-label">Project 03 — Main Build</div>
+            <div class="spotlight-title">Notes API + JS Frontend</div>
+            <div class="spotlight-desc">Full CRUD FastAPI backend with SQLite. Vanilla JS frontend — create, read, update, delete notes. No frameworks. Every line written by you. Deploy both. Clean GitHub README.</div>
+          </div>
+
+          <div class="daily">
+            <div class="block"><div class="block-time">Morning 2h</div><div class="block-text">FastAPI — routes, Pydantic, SQLite, error handling. Build Notes API.</div></div>
+            <div class="block"><div class="block-time">Afternoon 1h</div><div class="block-text">ML assignments + ML Model API side project + maths revision.</div></div>
+            <div class="block"><div class="block-time">Evening 2h</div><div class="block-text">Vanilla JS frontend + DSA stacks and queues — 2 problems daily.</div></div>
+          </div>
+          <div class="mini">
+            <div class="mini-label">Mini builds while learning</div>
+            <div class="mini-items">
+              <div class="mini-item">Weather dashboard — fetch a public API, display results with vanilla JS</div>
+              <div class="mini-item">KNN from scratch in Python — implement it yourself, no sklearn</div>
+            </div>
+          </div>
+          <div class="res">
+            <div class="res-label">Resources</div>
+            <a href="https://fastapi.tiangolo.com/tutorial/" target="_blank">FastAPI official tutorial — best framework docs anywhere</a>
+            <a href="https://javascript.info" target="_blank">javascript.info — chapters 1 to 9 cover everything needed</a>
+            <a href="https://scikit-learn.org/stable/datasets.html" target="_blank">Sklearn datasets — use these for your ML Model API</a>
+          </div>
+          <div class="win"><strong>Win</strong>Two projects shipped. ML assignments done by you. Working backend with JS frontend. Everything explainable.</div>
+          <button class="mark-btn" onclick="markDone(event,this)">Mark Done</button>
+        </div>
+      </div>
+
+      <div class="phase-div">Phase 3 — 6th to 20th April</div>
+
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-head">
+          <span class="c-date">6-20 Apr</span>
+          <span class="c-title">LLMs + Agents + Research Agent</span>
+          <div class="badges"><span class="badge b-ai">AI</span><span class="badge b-proj">Project 04</span></div>
+          <span class="chev">&#9654;</span>
+        </div>
+        <div class="card-body">
+          <span class="emoji">🤖</span>
+          <div class="goal-line">Goal: Understand agentic AI deeply. Ship the research agent.</div>
+
+          <div class="project-spotlight">
+            <div class="spotlight-label">Project 04 — Main Build</div>
+            <div class="spotlight-title">Autonomous Research Agent</div>
+            <div class="spotlight-desc">Give it a topic, it searches the web, reads multiple sources, and writes a structured summary with citations. Built with LangChain, Gemini API, and FastAPI. Shows multi-step reasoning, tool use, and agent orchestration — exactly what AI startup roles care about most.</div>
+          </div>
+
+          <div class="daily">
+            <div class="block"><div class="block-time">Morning 2h</div><div class="block-text">LLM concepts, Gemini API, LangChain. Build the research agent.</div></div>
+            <div class="block"><div class="block-time">Afternoon 1h</div><div class="block-text">IIT Mandi deep learning assignments and exam prep.</div></div>
+            <div class="block"><div class="block-time">Evening 2h</div><div class="block-text">Finish and deploy research agent. DSA trees — 2 problems daily.</div></div>
+          </div>
+          <ul class="tasks">
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>LLM API basics — system prompts, user prompts, temperature, tokens</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Build a chatbot with Gemini — real conversation with working memory</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>What is an agent — LLM plus tools plus a loop. Understand this deeply.</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Tool calling — giving the LLM ability to run your own Python functions</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>LangChain — chains, agents, memory, tools. Just the essentials first.</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Build, deploy, and write README for research agent</span></li>
+          </ul>
+          <div class="res">
+            <div class="res-label">Resources</div>
+            <a href="https://ai.google.dev/gemini-api/docs/quickstart" target="_blank">Gemini API quickstart — Google AI docs</a>
+            <a href="https://python.langchain.com/docs/get_started/introduction" target="_blank">LangChain docs — start with the quickstart</a>
+          </div>
+          <div class="win"><strong>Win</strong>Research agent is live. You can explain what an agent is and you have built one yourself. Four projects shipped total.</div>
+          <button class="mark-btn" onclick="markDone(event,this)">Mark Done</button>
+        </div>
+      </div>
+
+      <div class="phase-div">Phase 4 — 21st April to 5th May</div>
+
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-head">
+          <span class="c-date">21 Apr-5 May</span>
+          <span class="c-title">React + AI Study Buddy</span>
+          <div class="badges"><span class="badge b-build">React</span><span class="badge b-proj">Project 05</span></div>
+          <span class="chev">&#9654;</span>
+        </div>
+        <div class="card-body">
+          <span class="emoji">⚡</span>
+          <div class="goal-line">Goal: Learn React. Ship the full stack AI Study Buddy as your centerpiece project.</div>
+
+          <div class="project-spotlight">
+            <div class="spotlight-label">Project 05 — Centerpiece</div>
+            <div class="spotlight-title">AI Study Buddy</div>
+            <div class="spotlight-desc">Feed it your IIT Mandi notes and syllabus. It becomes a tutor — explains concepts, answers questions, quizzes you on topics. React frontend, FastAPI backend, LangChain agent with your notes as context. You are literally using it to study for your own exams while you build it. Full stack, AI-powered, genuinely useful.</div>
+          </div>
+
+          <div class="daily">
+            <div class="block"><div class="block-time">Morning 2h</div><div class="block-text">React — components, state, hooks, useEffect. Build the study buddy UI.</div></div>
+            <div class="block"><div class="block-time">Afternoon 1h</div><div class="block-text">IIT Mandi final exam prep — deep learning and ML full revision.</div></div>
+            <div class="block"><div class="block-time">Evening 2h</div><div class="block-text">Backend and agent integration. DSA graphs and DP intro — 2 daily.</div></div>
+          </div>
+          <ul class="tasks">
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>React core — JSX, components, props, state with useState</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>useEffect — fetching data, side effects, dependency array</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Connect React frontend to FastAPI backend cleanly</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Feed your actual IIT Mandi notes as context to the LLM</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Add quiz mode — agent generates questions from your notes</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Deploy frontend on Vercel, backend on Railway. Both live.</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>README on GitHub. Live links. On the resume.</span></li>
+          </ul>
+          <div class="res">
+            <div class="res-label">Resources</div>
+            <a href="https://react.dev/learn" target="_blank">React official docs — the new ones are excellent</a>
+            <a href="https://vercel.com" target="_blank">Vercel — free React deployment, 2 minutes to deploy</a>
+          </div>
+          <div class="win"><strong>Win</strong>Five projects shipped. Full stack. AI-powered centerpiece. Resume is honest, strong, and every line is yours.</div>
+          <button class="mark-btn" onclick="markDone(event,this)">Mark Done</button>
+        </div>
+      </div>
+
+      <div class="phase-div">Phase 5 — May onwards</div>
+
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-head">
+          <span class="c-date">May+</span>
+          <span class="c-title">Apply With Actual Confidence</span>
+          <div class="badges"><span class="badge b-int">Interview</span></div>
+          <span class="chev">&#9654;</span>
+        </div>
+        <div class="card-body">
+          <span class="emoji">🎯</span>
+          <div class="goal-line">Goal: Interview call comes. You pick up. You are ready.</div>
+          <ul class="tasks">
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Rewrite resume — only things you can explain fully. Delete everything else.</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Practice explaining all 5 projects out loud — what, why, how, tradeoffs</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Do mock interviews — system design, coding, behavioral. Come back here.</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>LeetCode — 2 problems daily, medium level by now</span></li>
+            <li class="task"><span class="chkbox" onclick="chk(event,this)"></span><span>Apply to 5 targeted quality roles — not spray and pray</span></li>
+          </ul>
+          <div class="win"><strong>Win</strong>Not scared of the call anymore. You know what you built, you can talk about it, and you deserve the job.</div>
+          <button class="mark-btn" onclick="markDone(event,this)">Mark Done</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PROJECTS PAGE -->
+  <div class="page" id="page-projects">
+    <div class="sec-head">5 Projects to Ship</div>
+    <p class="sec-sub">Every project is something you build yourself and can explain line by line. No faking. No AI-generated code you don't understand. These are your portfolio by May.</p>
+
+    <div style="display:flex;flex-direction:column;gap:16px;margin-top:24px;">
+
+      <div class="resume-block">
+        <h3 style="color:var(--cyan)">01 — AI Voice Agent <span style="font-size:11px;color:var(--muted);font-weight:400;">Phase 1 · Due 12th March</span></h3>
+        <ul>
+          <li>What: Real-time voice chatbot. Speak, it listens, thinks, and speaks back.</li>
+          <li>Stack: Python, FastAPI, WebSockets, AssemblyAI, Gemini API, Murf AI</li>
+          <li>Your job: Read and understand every line. Fix what is broken. Deploy it.</li>
+          <li>Resume line: "Built a real-time AI voice pipeline with end-to-end latency under 3 seconds. Deployed live."</li>
+        </ul>
+      </div>
+
+      <div class="resume-block">
+        <h3 style="color:var(--amber)">02 — ML Model API <span style="font-size:11px;color:var(--muted);font-weight:400;">Phase 2 · Side Project</span></h3>
+        <ul>
+          <li>What: Train a real ML model, expose it as an API, build a UI to use it.</li>
+          <li>Stack: Python, scikit-learn, FastAPI, vanilla JS</li>
+          <li>Suggestion: Train logistic regression on Iris or titanic dataset. Predict from UI.</li>
+          <li>Resume line: "Trained a logistic regression model, wrapped it in a FastAPI endpoint, and built a JS frontend for live predictions."</li>
+        </ul>
+      </div>
+
+      <div class="resume-block">
+        <h3 style="color:var(--green)">03 — Notes API + JS Frontend <span style="font-size:11px;color:var(--muted);font-weight:400;">Phase 2 · Main Build</span></h3>
+        <ul>
+          <li>What: Full CRUD backend with a clean vanilla JS frontend. Simple but real.</li>
+          <li>Stack: FastAPI, SQLite, vanilla JS, deployed</li>
+          <li>Why: Every senior dev will respect a clean CRUD app you actually understand over a complex one you copied.</li>
+          <li>Resume line: "Built a full stack notes app with FastAPI backend, SQLite persistence, and vanilla JS frontend. Deployed live."</li>
+        </ul>
+      </div>
+
+      <div class="resume-block">
+        <h3 style="color:var(--pink)">04 — Autonomous Research Agent <span style="font-size:11px;color:var(--muted);font-weight:400;">Phase 3 · Main Build</span></h3>
+        <ul>
+          <li>What: Give it a topic. It searches the web, reads sources, writes a structured summary.</li>
+          <li>Stack: Python, LangChain, Gemini API, FastAPI, web search tool</li>
+          <li>Why: Shows multi-step reasoning, tool use, and orchestration. Most impressive thing on this list for AI roles.</li>
+          <li>Resume line: "Built an autonomous research agent using LangChain and Gemini that searches, reads, and summarizes sources on any given topic."</li>
+        </ul>
+      </div>
+
+      <div class="resume-block">
+        <h3 style="color:#c4b5fd">05 — AI Study Buddy <span style="font-size:11px;color:var(--muted);font-weight:400;">Phase 4 · Centerpiece</span></h3>
+        <ul>
+          <li>What: Feed it your notes. It tutors you, explains concepts, and quizzes you.</li>
+          <li>Stack: React, FastAPI, LangChain, Gemini API, your own IIT Mandi notes as data</li>
+          <li>Why: Full stack, AI-powered, genuinely useful, and you used it to study for your own exams.</li>
+          <li>Resume line: "Built an AI study assistant with React frontend and LangChain backend. Ingests course notes and generates explanations and quizzes on demand."</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DSA PAGE -->
+  <div class="page" id="page-dsa">
+    <div class="sec-head">DSA Roadmap</div>
+    <p class="sec-sub">Interview-focused. Pattern-based. 2 problems minimum daily — understand the concept first, then code. Never grind random problems blindly.</p>
+
+    <div class="dsa-daily">
+      <h3>Daily DSA Structure</h3>
+      <p>
+        Step 1 — 20 min: Learn today's pattern. Watch NeetCode's explanation before touching any code.<br><br>
+        Step 2 — 40 min: Problem 1. Write your approach in plain English before writing a single line.<br><br>
+        Step 3 — 30 min: Problem 2. Same pattern, different variation.<br><br>
+        Step 4 — 10 min: Write down what you learned. What pattern? When do you use it?
+      </p>
+    </div>
+
+    <div class="dsa-path">
+      <div class="dsa-phase">
+        <h3><span style="color:var(--amber)">Now through March</span> — Binary Search</h3>
+        <ul>
+          <li>Classic binary search — find element in sorted array</li>
+          <li>Find first and last position of element in sorted array</li>
+          <li>Search in rotated sorted array</li>
+          <li>Find minimum in rotated sorted array</li>
+          <li>Binary search on answer — koko eating bananas, capacity to ship packages</li>
+          <li>Median of two sorted arrays — stretch goal, hard but doable</li>
+        </ul>
+      </div>
+      <div class="dsa-phase">
+        <h3><span style="color:var(--cyan)">Bangalore and after</span> — Linked Lists</h3>
+        <ul>
+          <li>Reverse a linked list — iterative and recursive both</li>
+          <li>Detect cycle — Floyd's fast and slow pointer</li>
+          <li>Merge two sorted linked lists</li>
+          <li>Remove nth node from end</li>
+          <li>Find middle of linked list</li>
+          <li>Reorder list</li>
+        </ul>
+      </div>
+      <div class="dsa-phase">
+        <h3><span style="color:var(--accent)">Phase 2</span> — Stacks and Queues</h3>
+        <ul>
+          <li>Valid parentheses — the classic stack problem</li>
+          <li>Min stack — getMin in O(1)</li>
+          <li>Daily temperatures — monotonic stack pattern</li>
+          <li>Evaluate reverse Polish notation</li>
+          <li>Sliding window maximum — deque pattern</li>
+        </ul>
+      </div>
+      <div class="dsa-phase">
+        <h3><span style="color:var(--green)">Phase 3</span> — Trees</h3>
+        <ul>
+          <li>Inorder, preorder, postorder traversal</li>
+          <li>Maximum depth of binary tree</li>
+          <li>Invert binary tree</li>
+          <li>Level order traversal using BFS</li>
+          <li>Validate BST</li>
+          <li>Lowest common ancestor</li>
+        </ul>
+      </div>
+      <div class="dsa-phase">
+        <h3><span style="color:var(--pink)">Phase 4 onwards</span> — Graphs and DP Intro</h3>
+        <ul>
+          <li>Number of islands — DFS and BFS on a grid</li>
+          <li>Clone graph</li>
+          <li>Course schedule — cycle detection with topological sort</li>
+          <li>DP intro — climbing stairs, coin change, house robber</li>
+          <li>Longest common subsequence</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="dsa-sites">
+      <div class="dsa-site"><a href="https://neetcode.io" target="_blank">NeetCode.io</a><p>Best for interview patterns. Video first then solve.</p></div>
+      <div class="dsa-site"><a href="https://leetcode.com" target="_blank">LeetCode</a><p>Filter by topic. Never random.</p></div>
+      <div class="dsa-site"><a href="https://www.youtube.com/@NeetCode" target="_blank">NeetCode YouTube</a><p>Watch before attempting hard problems.</p></div>
+    </div>
+  </div>
+
+  <!-- MATHS PAGE -->
+  <div class="page" id="page-maths">
+    <div class="sec-head">Maths for ML</div>
+    <p class="sec-sub">30 minutes theory plus 30 minutes problems daily. Mapped to your IIT Mandi syllabus. You need enough to understand what the algorithms are doing, not to become a mathematician.</p>
+
+    <div class="math-schedule">
+      <h3>Weekly Rotation</h3>
+      <div class="math-row"><span class="math-day">Mon</span><span class="math-topic">Linear Algebra — vectors, matrices, matrix multiplication, transpose</span></div>
+      <div class="math-row"><span class="math-day">Tue</span><span class="math-topic">Linear Algebra — eigenvalues, eigenvectors, connection to PCA</span></div>
+      <div class="math-row"><span class="math-day">Wed</span><span class="math-topic">Calculus — derivatives, partial derivatives, chain rule which is literally backprop</span></div>
+      <div class="math-row"><span class="math-day">Thu</span><span class="math-topic">Calculus — gradient, gradient descent, learning rate intuition</span></div>
+      <div class="math-row"><span class="math-day">Fri</span><span class="math-topic">Probability — Bayes theorem, conditional probability, distributions</span></div>
+      <div class="math-row"><span class="math-day">Sat</span><span class="math-topic">Statistics — mean, variance, standard deviation, normal distribution</span></div>
+      <div class="math-row"><span class="math-day">Sun</span><span class="math-topic">Revision — connect maths to ML algorithms you studied this week</span></div>
+    </div>
+
+    <div class="math-grid">
+      <div class="math-card">
+        <h3 style="color:var(--accent)">Linear Algebra</h3>
+        <ul>
+          <li>Scalars, vectors, matrices — what they physically represent</li>
+          <li>Matrix multiplication — dimensions, dot product intuition</li>
+          <li>Transpose and inverse</li>
+          <li>Eigenvalues and eigenvectors — PCA uses this directly</li>
+          <li>Why it matters: every neural network layer is a matrix multiplication</li>
+        </ul>
+      </div>
+      <div class="math-card">
+        <h3 style="color:var(--cyan)">Calculus</h3>
+        <ul>
+          <li>Derivatives — rate of change, slope of a curve</li>
+          <li>Partial derivatives — derivative with respect to one variable</li>
+          <li>Chain rule — this is literally how backpropagation works</li>
+          <li>Gradient — direction of steepest increase</li>
+          <li>Why it matters: gradient descent is calculus applied to a loss function</li>
+        </ul>
+      </div>
+      <div class="math-card">
+        <h3 style="color:var(--amber)">Probability</h3>
+        <ul>
+          <li>Basic probability rules — AND, OR, complement</li>
+          <li>Conditional probability — P(A given B)</li>
+          <li>Bayes theorem — Naive Bayes is built entirely on this</li>
+          <li>Probability distributions — Gaussian and Bernoulli</li>
+          <li>Why it matters: classification is fundamentally probability estimation</li>
+        </ul>
+      </div>
+      <div class="math-card">
+        <h3 style="color:var(--green)">Statistics</h3>
+        <ul>
+          <li>Mean, median, mode</li>
+          <li>Variance and standard deviation — spread of data</li>
+          <li>Covariance — how two variables move together</li>
+          <li>Normal distribution — why it appears everywhere in ML</li>
+          <li>Why it matters: preprocessing, feature scaling, model evaluation</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="res" style="margin-top:20px;">
+      <div class="res-label">Best Resources</div>
+      <a href="https://www.youtube.com/watch?v=fNk_zzaMoSs" target="_blank">3Blue1Brown — Linear Algebra series, best visual explanation that exists</a>
+      <a href="https://www.youtube.com/watch?v=WUvTyaaNkzM" target="_blank">3Blue1Brown — Calculus series</a>
+      <a href="https://www.khanacademy.org/math/statistics-probability" target="_blank">Khan Academy — Probability and Statistics, free and well structured</a>
+    </div>
+  </div>
+
+  <!-- INTERVIEW PAGE -->
+  <div class="page" id="page-interview">
+    <div class="sec-head">Interview Question Bank</div>
+    <p class="sec-sub">Mapped to what you will actually know by the time you apply. Practice answering out loud — not in your head. Out loud is a completely different skill.</p>
+
+    <div class="int-grid">
+      <div class="int-card">
+        <h3 style="color:var(--amber)">Python</h3>
+        <ul>
+          <li>Difference between a list, tuple, and dict?</li>
+          <li>How does Python manage memory and garbage collection?</li>
+          <li>What are decorators? Write a simple one from scratch.</li>
+          <li>Explain async/await — when would you actually use it?</li>
+          <li>What is a generator and how is it different from a list?</li>
+          <li>Mutable vs immutable types with examples</li>
+        </ul>
+      </div>
+      <div class="int-card">
+        <h3 style="color:var(--cyan)">Backend and APIs</h3>
+        <ul>
+          <li>What makes an API RESTful?</li>
+          <li>Difference between GET and POST — when to use which?</li>
+          <li>How does JWT authentication work end to end?</li>
+          <li>When would you use WebSockets over regular HTTP?</li>
+          <li>What is middleware? Give a real use case.</li>
+          <li>How do you handle errors properly in FastAPI?</li>
+        </ul>
+      </div>
+      <div class="int-card">
+        <h3 style="color:var(--pink)">AI and LLMs</h3>
+        <ul>
+          <li>What is a system prompt and why does it matter?</li>
+          <li>What is a context window? What happens when you exceed it?</li>
+          <li>Difference between a chain and an agent?</li>
+          <li>How do you evaluate LLM output quality?</li>
+          <li>What is RAG and when would you use it?</li>
+          <li>What are guardrails in agentic systems?</li>
+        </ul>
+      </div>
+      <div class="int-card">
+        <h3 style="color:var(--accent)">ML Concepts</h3>
+        <ul>
+          <li>Explain bias-variance tradeoff in plain English</li>
+          <li>How does backpropagation actually work?</li>
+          <li>Difference between bagging and boosting?</li>
+          <li>When would you use SVM over logistic regression?</li>
+          <li>What does a kernel function do in SVM?</li>
+          <li>How does PCA reduce dimensionality?</li>
+        </ul>
+      </div>
+      <div class="int-card">
+        <h3 style="color:var(--green)">Behavioral</h3>
+        <ul>
+          <li>Walk me through a project you built completely yourself</li>
+          <li>Tell me about a time you were stuck and how you got unstuck</li>
+          <li>How do you decide what to build versus what to cut?</li>
+          <li>What do you want to learn in this role?</li>
+          <li>Why startups over larger companies for you?</li>
+          <li>How do you handle working on something new you have never done?</li>
+        </ul>
+      </div>
+      <div class="int-card">
+        <h3 style="color:var(--amber)">System Design Basics</h3>
+        <ul>
+          <li>Design a real-time voice pipeline — literally your project 01</li>
+          <li>How would you scale an API to 10k requests per second?</li>
+          <li>SQL vs NoSQL — when to pick which and why?</li>
+          <li>What is caching and when would you add it?</li>
+          <li>How would you design a simple rate limiter?</li>
+          <li>What happens between typing a URL and seeing the page?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESUME PAGE -->
+  <div class="page" id="page-resume">
+    <div class="sec-head">Resume Guide</div>
+    <p class="sec-sub">One rule: if you cannot explain it in an interview, it should not be on your resume. Here is what to cut now and what to add as you build.</p>
+
+    <div class="resume-block">
+      <h3 style="color:var(--red)">Remove Right Now</h3>
+      <ul>
+        <li><span class="del">AI Voice Agent as currently written</span> — rewrite once you understand every line</li>
+        <li><span class="del">IBM internship bullet points</span> — "5+ IBM tools" reads like a course completion, not work</li>
+        <li><span class="del">CartWise — "30+ items, 6+ endpoints"</span> — numbers that mean nothing to the reader</li>
+        <li><span class="del">React.js and Node.js in skills</span> — add back only after you can answer interview questions on them</li>
+        <li><span class="del">Agentic AI in skills</span> — add back only after you have actually built an agent yourself</li>
+      </ul>
+    </div>
+
+    <div class="resume-block">
+      <h3 style="color:var(--green)">Add As You Ship Each Project</h3>
+      <ul>
+        <li><span class="add">Project 01 — Voice Agent:</span> "Built a real-time AI voice pipeline using FastAPI, AssemblyAI, and Gemini. End-to-end latency under 3 seconds. Deployed live."</li>
+        <li><span class="add">Project 02 — ML Model API:</span> "Trained logistic regression on real dataset, wrapped in FastAPI endpoint, built JS frontend for live predictions."</li>
+        <li><span class="add">Project 03 — Notes API:</span> "Full stack CRUD app — FastAPI backend, SQLite, vanilla JS frontend. Deployed."</li>
+        <li><span class="add">Project 04 — Research Agent:</span> "Autonomous research agent using LangChain and Gemini. Searches, reads, and summarizes sources on any topic."</li>
+        <li><span class="add">Project 05 — Study Buddy:</span> "Full stack AI study assistant with React and LangChain. Ingests course notes, generates explanations and quizzes on demand."</li>
+      </ul>
+    </div>
+
+    <div class="resume-block">
+      <h3 style="color:var(--cyan)">How to Write Bullet Points</h3>
+      <p style="margin-bottom:14px;">What you built + how + what it actually does. Not a feature list.</p>
+      <ul>
+        <li><span class="del">Bad: Developed a full-stack e-commerce platform with 30 plus items</span></li>
+        <li><span class="add">Good: Built CartWise — e-commerce app with JWT auth, MongoDB, and REST API. Supports full cart lifecycle and checkout.</span></li>
+      </ul>
+    </div>
+
+    <div class="resume-block">
+      <h3 style="color:var(--amber)">The One Rule</h3>
+      <p>Before adding anything, ask: can I explain every decision I made while building this?<br><br>Yes — add it. No — build it properly first.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showPage(id, tab) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    tab.classList.add('active');
+  }
+  function toggleCard(card) {
+    if (event.target.classList.contains('chkbox') || event.target.classList.contains('mark-btn')) return;
+    card.classList.toggle('open');
+  }
+  function chk(e, el) {
+    e.stopPropagation();
+    el.classList.toggle('checked');
+    el.textContent = el.classList.contains('checked') ? '✓' : '';
+  }
+  function markDone(e, btn) {
+    e.stopPropagation();
+    const card = btn.closest('.card');
+    card.classList.add('done');
+    btn.textContent = 'Done!';
+    btn.classList.add('marked');
+    updateProgress();
+  }
+  function updateProgress() {
+    const total = document.querySelectorAll('.cards .card').length;
+    const done = document.querySelectorAll('.cards .card.done').length;
+    document.getElementById('prog-text').textContent = done + ' / ' + total + ' phases done';
+    document.getElementById('prog-fill').style.width = ((done / total) * 100) + '%';
+  }
+</script>
+</body>
+</html>
